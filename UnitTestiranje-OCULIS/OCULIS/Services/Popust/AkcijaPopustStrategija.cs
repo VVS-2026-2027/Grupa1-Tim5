@@ -47,5 +47,57 @@ namespace OCULIS.Services.Popust
 
             return relevantne.DefaultIfEmpty(0).Max();
         }
+        public double IzracunajPopustPostotak1(
+    Korisnik korisnik,
+    IEnumerable<StavkaKorpe> stavke,
+    IEnumerable<Akcija> akcije)
+        {
+            var sada = DateTime.Now;
+            var aktivneAkcije = new List<Akcija>();
+
+            foreach (var akcija in akcije)
+            {
+                if (akcija.Aktivna &&
+                    akcija.DatumPocetka <= sada &&
+                    akcija.DatumZavrsetka >= sada)
+                {
+                    aktivneAkcije.Add(akcija);
+                }
+            }
+
+            if (aktivneAkcije.Count == 0)
+                return 0;
+
+            HashSet<int>? proizvodIds = null;
+            var relevantne = new List<double>();
+
+            foreach (var akcija in aktivneAkcije)
+            {
+                if (akcija.IdProizvod == null)
+                {
+                    relevantne.Add(akcija.PopustPostotak);
+                    continue;
+                }
+
+                // Lazy evaluacija: kolekcija se kreira
+                // tek kada je potrebna.
+                if (proizvodIds == null)
+                {
+                    proizvodIds = new HashSet<int>();
+
+                    foreach (var stavka in stavke)
+                    {
+                        proizvodIds.Add(stavka.IdProizvod);
+                    }
+                }
+
+                if (proizvodIds.Contains(akcija.IdProizvod.Value))
+                {
+                    relevantne.Add(akcija.PopustPostotak);
+                }
+            }
+
+            return relevantne.DefaultIfEmpty(0).Max();
+        }
     }
 }

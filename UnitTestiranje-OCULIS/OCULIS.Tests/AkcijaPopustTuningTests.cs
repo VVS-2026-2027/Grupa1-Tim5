@@ -18,7 +18,17 @@ public class AkcijaPopustTuningTests
         Izmjeri("Baseline - globalne akcije",
             strategija.IzracunajPopustPostotak, true);
     }
+    [TestMethod]
+    public void Tuning_Verzija1()
+    {
+        var strategija = new AkcijaPopustStrategija();
 
+        Izmjeri("Tuning 1 - mjesovite akcije",
+            strategija.IzracunajPopustPostotak1, false);
+
+        Izmjeri("Tuning 1 - globalne akcije",
+            strategija.IzracunajPopustPostotak1, true);
+    }
     private static void Izmjeri(
         string verzija,
         Func<Korisnik, IEnumerable<StavkaKorpe>,

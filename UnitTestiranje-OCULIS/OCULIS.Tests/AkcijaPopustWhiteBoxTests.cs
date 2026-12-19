@@ -15,7 +15,7 @@ public class AkcijaPopustWhiteBoxTests
         var strategija = new AkcijaPopustStrategija();
 
         // Act
-        var rezultat = strategija.IzracunajPopustPostotak(
+        var rezultat = ProvjeriVerzije(strategija,
             new Korisnik(), [], []);
 
         // Assert
@@ -240,6 +240,23 @@ public class AkcijaPopustWhiteBoxTests
 
         // Assert
         Assert.AreEqual(ocekivani, rezultat, $"Put {put}");
+    }
+    private static double ProvjeriVerzije(
+    AkcijaPopustStrategija strategija,
+    Korisnik korisnik,
+    IEnumerable<StavkaKorpe> stavke,
+    IEnumerable<Akcija> akcije)
+    {
+        var baseline = strategija.IzracunajPopustPostotak(
+            korisnik, stavke, akcije);
+
+        var tuning1 = strategija.IzracunajPopustPostotak1(
+            korisnik, stavke, akcije);
+
+        Assert.AreEqual(baseline, tuning1,
+            "Tuning 1 mora dati isti rezultat kao baseline.");
+
+        return baseline;
     }
 
     private static Akcija KreirajAkciju(
