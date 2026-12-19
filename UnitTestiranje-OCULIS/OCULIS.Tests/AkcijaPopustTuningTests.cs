@@ -52,6 +52,18 @@ public class AkcijaPopustTuningTests
             strategija.IzracunajPopustPostotak3, true);
     }
 
+    [TestMethod]
+    public void Tuning_Refaktoring()
+    {
+        var strategija = new AkcijaPopustStrategija();
+
+        Izmjeri("Refaktoring - mjesovite akcije",
+            strategija.IzracunajPopustPostotak4, false);
+
+        Izmjeri("Refaktoring - globalne akcije",
+            strategija.IzracunajPopustPostotak4, true);
+    }
+
     private static void Izmjeri(
         string verzija,
         Func<Korisnik, IEnumerable<StavkaKorpe>,

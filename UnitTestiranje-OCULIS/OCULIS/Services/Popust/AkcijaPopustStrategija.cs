@@ -196,5 +196,74 @@ namespace OCULIS.Services.Popust
 
             return najveciPopust ?? 0;
         }
+        public double IzracunajPopustPostotak4(
+    Korisnik korisnik,
+    IEnumerable<StavkaKorpe> stavke,
+    IEnumerable<Akcija> akcije)
+        {
+            var vrijemeObracuna = DateTime.Now;
+            HashSet<int>? idProizvodaUKorpi = null;
+            double? najveciPopust = null;
+
+            foreach (var akcija in akcije)
+            {
+                if (!JeAktivnaAkcija(akcija, vrijemeObracuna))
+                {
+                    continue;
+                }
+
+                if (akcija.IdProizvod is int idProizvoda)
+                {
+                    idProizvodaUKorpi ??= KreirajSkupProizvoda(stavke);
+
+                    if (!idProizvodaUKorpi.Contains(idProizvoda))
+                    {
+                        continue;
+                    }
+                }
+
+                najveciPopust = OdrediMaksimum(
+                    najveciPopust, akcija.PopustPostotak);
+            }
+
+            return najveciPopust ?? 0;
+        }
+
+        // Refaktoring: izdvajanje složenog logičkog izraza.
+        private static bool JeAktivnaAkcija(
+            Akcija akcija, DateTime vrijemeObracuna)
+        {
+            return akcija.Aktivna &&
+                   akcija.DatumPocetka <= vrijemeObracuna &&
+                   akcija.DatumZavrsetka >= vrijemeObracuna;
+        }
+
+        // Refaktoring: izdvajanje metode.
+        private static HashSet<int> KreirajSkupProizvoda(
+            IEnumerable<StavkaKorpe> stavke)
+        {
+            var idProizvoda = new HashSet<int>();
+
+            foreach (var stavka in stavke)
+            {
+                idProizvoda.Add(stavka.IdProizvod);
+            }
+
+            return idProizvoda;
+        }
+
+        // Refaktoring: izdvajanje metode za određivanje maksimuma.
+        private static double OdrediMaksimum(
+            double? trenutniMaksimum, double popust)
+        {
+            if (!trenutniMaksimum.HasValue ||
+                double.IsNaN(trenutniMaksimum.Value) ||
+                popust > trenutniMaksimum.Value)
+            {
+                return popust;
+            }
+
+            return trenutniMaksimum.Value;
+        }
     }
 }
