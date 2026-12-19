@@ -262,6 +262,12 @@ public class AkcijaPopustWhiteBoxTests
         Assert.AreEqual(baseline, tuning2,
             "Tuning 2 mora dati isti rezultat kao baseline.");
 
+        var tuning3 = strategija.IzracunajPopustPostotak3(
+    korisnik, stavke, akcije);
+
+        Assert.AreEqual(baseline, tuning3,
+            "Tuning 3 mora dati isti rezultat kao baseline.");
+
         return baseline;
     }
 
