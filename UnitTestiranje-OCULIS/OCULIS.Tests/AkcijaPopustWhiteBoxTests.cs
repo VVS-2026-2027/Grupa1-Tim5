@@ -49,7 +49,7 @@ public class AkcijaPopustWhiteBoxTests
         ];
 
         // Act
-        var rezultat = strategija.IzracunajPopustPostotak(
+        var rezultat = ProvjeriVerzije(strategija,
             new Korisnik(), stavke, akcije);
 
         // Assert
@@ -71,7 +71,7 @@ public class AkcijaPopustWhiteBoxTests
             DateTime.Now, aktivna, pocetak, kraj, 20);
 
         // Act
-        var rezultat = strategija.IzracunajPopustPostotak(
+        var rezultat = ProvjeriVerzije(strategija,
             new Korisnik(), [], [akcija]);
 
         // Assert
@@ -100,7 +100,7 @@ public class AkcijaPopustWhiteBoxTests
         ];
 
         // Act
-        var rezultat = strategija.IzracunajPopustPostotak(
+        var rezultat = ProvjeriVerzije(strategija,
             new Korisnik(), stavke, [akcija]);
 
         // Assert
@@ -135,7 +135,7 @@ public class AkcijaPopustWhiteBoxTests
             .ToArray();
 
         // Act
-        var rezultat = strategija.IzracunajPopustPostotak(
+        var rezultat = ProvjeriVerzije(strategija,
             new Korisnik(), stavke, akcije);
 
         // Assert
@@ -168,7 +168,7 @@ public class AkcijaPopustWhiteBoxTests
         ];
 
         // Act
-        var rezultat = strategija.IzracunajPopustPostotak(
+        var rezultat = ProvjeriVerzije(strategija,
             new Korisnik(), stavke, akcije);
 
         // Assert
@@ -188,7 +188,7 @@ public class AkcijaPopustWhiteBoxTests
             DateTime.Now, true, -1, 1, 30, 9);
 
         // Act
-        var rezultat = strategija.IzracunajPopustPostotak(
+        var rezultat = ProvjeriVerzije(strategija,
             new Korisnik(),
             [new StavkaKorpe { IdProizvod = 1 }],
             [akcija]);
@@ -235,7 +235,7 @@ public class AkcijaPopustWhiteBoxTests
             : [new() { IdProizvod = 1 }];
 
         // Act
-        var rezultat = strategija.IzracunajPopustPostotak(
+        var rezultat = ProvjeriVerzije(strategija,
             new Korisnik(), stavke, akcije);
 
         // Assert
