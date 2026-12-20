@@ -94,8 +94,6 @@ namespace OCULIS.Controllers
                 return View("~/Views/Korpa/Checkout.cshtml", model);
             }
 
-            var punaAdresa =
-                $"{model.AdresaIsporuke}, {model.Grad}, {model.PostanskiBroj}, Tel: {model.Telefon}";
             double cijenaDostave;
             try
             {
@@ -108,7 +106,8 @@ namespace OCULIS.Controllers
                 return View("~/Views/Korpa/Checkout.cshtml", model);
             }
 
-            var ukupnaCijena = Math.Round(popust.UkupnaCijena + cijenaDostave, 2, MidpointRounding.ToEven);
+            var punaAdresa = $"{model.AdresaIsporuke}, {model.Grad}, {model.PostanskiBroj}, Tel: {model.Telefon}";
+            var ukupnaCijena = IzracunajUkupnuCijenuNarudzbe(popust.UkupnaCijena, cijenaDostave);
 
             var narudzba = new Narudzba
             {
@@ -124,6 +123,33 @@ namespace OCULIS.Controllers
                 IdKorpa = korpa.Id
             };
 
+            await PripremiStavkeIAzurirajZaliheAsync(korpa, narudzba);
+
+            _context.Narudzba.Add(narudzba);
+            _context.StavkaKorpe.RemoveRange(korpa.Stavke);
+            korpa.UkupnaCijena = 0;
+
+            AzurirajLojalnostKorisnika(user, popust.UkupnaCijena);
+
+            await _userManager.UpdateAsync(user);
+            await _context.SaveChangesAsync();
+            await _obavijestServis.PosaljiObavijestNarudzbaAsync(user.Id, narudzba.Id);
+
+            TempData["Success"] = $"Narudžba #{narudzba.Id} uspješno kreirana.";
+
+            return RedirectToAction(nameof(Details), new { id = narudzba.Id });
+        }
+
+        private static double IzracunajUkupnuCijenuNarudzbe(double osnovicaSaPopustom, double cijenaDostave)
+            => Math.Round(osnovicaSaPopustom + cijenaDostave, 2, MidpointRounding.ToEven);
+
+        private async Task PripremiStavkeIAzurirajZaliheAsync(Korpa korpa, Narudzba narudzba)
+        {
+            var proizvodIds = korpa.Stavke.Select(s => s.IdProizvod).Distinct().ToList();
+            var proizvodiPoId = await _context.Proizvod
+                .Where(p => proizvodIds.Contains(p.Id))
+                .ToDictionaryAsync(p => p.Id);
+
             foreach (var stavka in korpa.Stavke)
             {
                 narudzba.Stavke.Add(new StavkaNarudzbe
@@ -134,28 +160,17 @@ namespace OCULIS.Controllers
                     Cijena = stavka.Cijena
                 });
 
-                var proizvod = await _context.Proizvod.FindAsync(stavka.IdProizvod);
-
-                if (proizvod != null)
+                if (proizvodiPoId.TryGetValue(stavka.IdProizvod, out var proizvod))
                 {
                     proizvod.DostupnaKolicina = Math.Max(0, proizvod.DostupnaKolicina - stavka.Kolicina);
                 }
             }
+        }
 
-            _context.Narudzba.Add(narudzba);
-            _context.StavkaKorpe.RemoveRange(korpa.Stavke);
-            korpa.UkupnaCijena = 0;
-
+        private static void AzurirajLojalnostKorisnika(Korisnik user, double osnovicaSaPopustom)
+        {
             user.BrojNarudzbi++;
-            user.LojalnostBodovi += (int)(popust.UkupnaCijena / 10);
-
-            await _userManager.UpdateAsync(user);
-            await _context.SaveChangesAsync();
-            await _obavijestServis.PosaljiObavijestNarudzbaAsync(user.Id, narudzba.Id);
-
-            TempData["Success"] = $"Narudžba #{narudzba.Id} uspješno kreirana.";
-
-            return RedirectToAction(nameof(Details), new { id = narudzba.Id });
+            user.LojalnostBodovi += (int)(osnovicaSaPopustom / 10);
         }
 
         [Authorize(Roles = $"{Uloge.Zaposlenik},{Uloge.Administrator}")]
