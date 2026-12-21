@@ -32,7 +32,8 @@ public class KolicinaPopustTuningMjerenjeTests
         [
             ("IzracunajPopustPostotak", strategija.IzracunajPopustPostotak),
             ("IzracunajPopustPostotak1", strategija.IzracunajPopustPostotak1),
-            ("IzracunajPopustPostotak2", strategija.IzracunajPopustPostotak2)
+            ("IzracunajPopustPostotak2", strategija.IzracunajPopustPostotak2),
+            ("IzracunajPopustPostotak3", strategija.IzracunajPopustPostotak3)
         ];
 
         foreach (var (naziv, metoda) in verzije)
