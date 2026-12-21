@@ -31,7 +31,8 @@ public class KolicinaPopustTuningMjerenjeTests
         (string Naziv, Func<Korisnik, IEnumerable<StavkaKorpe>, IEnumerable<Akcija>, double> Metoda)[] verzije =
         [
             ("IzracunajPopustPostotak", strategija.IzracunajPopustPostotak),
-            ("IzracunajPopustPostotak1", strategija.IzracunajPopustPostotak1)
+            ("IzracunajPopustPostotak1", strategija.IzracunajPopustPostotak1),
+            ("IzracunajPopustPostotak2", strategija.IzracunajPopustPostotak2)
         ];
 
         foreach (var (naziv, metoda) in verzije)
