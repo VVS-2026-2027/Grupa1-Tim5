@@ -30,10 +30,11 @@ public class KolicinaPopustTuningMjerenjeTests
             .SelectMany(niz => new IEnumerable<StavkaKorpe>[] { niz, niz.ToList() }).ToArray();
         (string Naziv, Func<Korisnik, IEnumerable<StavkaKorpe>, IEnumerable<Akcija>, double> Metoda)[] verzije =
         [
-            ("IzracunajPopustPostotak", strategija.IzracunajPopustPostotak),
+            ("Baseline", strategija.IzracunajPopustPostotakBaseline),
             ("IzracunajPopustPostotak1", strategija.IzracunajPopustPostotak1),
             ("IzracunajPopustPostotak2", strategija.IzracunajPopustPostotak2),
-            ("IzracunajPopustPostotak3", strategija.IzracunajPopustPostotak3)
+            ("IzracunajPopustPostotak3", strategija.IzracunajPopustPostotak3),
+            ("Refaktorisano", strategija.IzracunajPopustPostotakRefaktorisano)
         ];
 
         foreach (var (naziv, metoda) in verzije)
@@ -41,12 +42,21 @@ public class KolicinaPopustTuningMjerenjeTests
             Assert.AreEqual(0d, metoda(korisnik, null!, akcije), naziv);
             foreach (var stavke in ulazi)
             {
-                Assert.AreEqual(strategija.IzracunajPopustPostotak(korisnik, stavke, akcije),
+                Assert.AreEqual(strategija.IzracunajPopustPostotakBaseline(korisnik, stavke, akcije),
                     metoda(korisnik, stavke, akcije), naziv);
-                Assert.AreEqual(strategija.IzracunajPopustPostotak(null!, stavke, akcije),
+                Assert.AreEqual(strategija.IzracunajPopustPostotakBaseline(null!, stavke, akcije),
                     metoda(null!, stavke, akcije), naziv);
             }
         }
+
+        foreach (var stavke in ulazi)
+        {
+            Assert.AreEqual(strategija.IzracunajPopustPostotakBaseline(korisnik, stavke, akcije),
+                strategija.IzracunajPopustPostotak(korisnik, stavke, akcije));
+            Assert.AreEqual(strategija.IzracunajPopustPostotakBaseline(null!, stavke, akcije),
+                strategija.IzracunajPopustPostotak(null!, stavke, akcije));
+        }
+        Assert.AreEqual(0d, strategija.IzracunajPopustPostotak(korisnik, null!, akcije));
 
         const int ponavljanja = 200_000;
         const int krugovi = 5;
