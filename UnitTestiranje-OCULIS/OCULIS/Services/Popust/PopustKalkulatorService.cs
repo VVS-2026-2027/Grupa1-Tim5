@@ -114,5 +114,96 @@ namespace OCULIS.Services.Popust
                 PrimijenjeniPopusti = primijenjeniPopusti
             };
         }
+        // Code Tuning 1 - Lazy Evaluation
+        public async Task<PopustRezultatViewModel> IzracunajPopustAsync1(
+            string korisnikId, int korpaId)
+        {
+            if (string.IsNullOrWhiteSpace(korisnikId))
+            {
+                throw new ArgumentException(
+                    "Identifikator korisnika nije ispravan.",
+                    nameof(korisnikId));
+            }
+
+            if (korpaId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(korpaId),
+                    "Identifikator korpe mora biti pozitivan.");
+            }
+
+            var korisnik = await _context.Users.FindAsync(korisnikId)
+                ?? throw new InvalidOperationException(
+                    "Korisnik nije pronađen.");
+
+            var stavke = await _context.StavkaKorpe
+                .Include(s => s.Proizvod)
+                .Where(s => s.IdKorpa == korpaId)
+                .ToListAsync();
+
+            double osnovnaCijena = 0;
+
+            foreach (var stavka in stavke)
+            {
+                if (stavka.Kolicina < 1 || stavka.Kolicina > 100)
+                {
+                    throw new InvalidOperationException(
+                        "Količina proizvoda mora biti između 1 i 100.");
+                }
+
+                if (stavka.Cijena < 0 || !double.IsFinite(stavka.Cijena))
+                {
+                    throw new InvalidOperationException(
+                        "Cijena proizvoda nije ispravna.");
+                }
+
+                osnovnaCijena += stavka.Cijena * stavka.Kolicina;
+            }
+
+            var primijenjeniPopusti = new List<string>();
+            var maxPopust = 0.0;
+
+            // Akcije se ne ucitavaju unaprijed.
+            List<Akcija>? akcije = null;
+
+            foreach (var strategija in _strategije)
+            {
+                // Ucitavanje samo pri prvoj iteraciji.
+                akcije ??= await _context.Akcija.ToListAsync();
+
+                var postotak = strategija.IzracunajPopustPostotak(
+                    korisnik, stavke, akcije);
+
+                if (!double.IsFinite(postotak) ||
+                    postotak < 0 || postotak > 100)
+                {
+                    throw new InvalidOperationException(
+                        "Strategija je vratila neispravan postotak popusta.");
+                }
+
+                if (postotak > 0)
+                {
+                    primijenjeniPopusti.Add(
+                        $"{strategija.Naziv}: {postotak}%");
+
+                    maxPopust = Math.Max(maxPopust, postotak);
+                }
+            }
+
+            var popustIznos = Math.Round(
+                osnovnaCijena * maxPopust / 100, 2);
+
+            var ukupnaCijena = Math.Round(
+                osnovnaCijena - popustIznos, 2);
+
+            return new PopustRezultatViewModel
+            {
+                OsnovnaCijena = osnovnaCijena,
+                PopustPostotak = maxPopust,
+                PopustIznos = popustIznos,
+                UkupnaCijena = ukupnaCijena,
+                PrimijenjeniPopusti = primijenjeniPopusti
+            };
+        }
     }
 }
