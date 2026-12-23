@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using OCULIS.Models;
@@ -15,6 +16,7 @@ namespace OCULIS.Tests.Services
     {
         private const int BrojIteracija = 10000;
         private const int BrojZagrijavanja = 100;
+        private const int BrojPonavljanja = 4;
 
         // Jednostavna strategija za ponovljiva mjerenja.
         private sealed class FiksnaStrategija : IPopustStrategija
@@ -96,6 +98,7 @@ namespace OCULIS.Tests.Services
             return strategije;
         }
 
+        // Provjera funkcionalne jednakosti svih verzija.
         private static void ProvjeriJednakost(
             PopustRezultatViewModel baseline,
             PopustRezultatViewModel optimizovana)
@@ -121,10 +124,12 @@ namespace OCULIS.Tests.Services
                 optimizovana.PrimijenjeniPopusti);
         }
 
-        private static async Task IzmjeriAsync(
-            string naziv,
-            Func<Task<PopustRezultatViewModel>> metoda)
+        // Mjerenje vremena i ukupno alocirane memorije.
+        private static async Task<(double Vrijeme, long Memorija)>
+            IzmjeriAsync(
+                Func<Task<PopustRezultatViewModel>> metoda)
         {
+            // Zagrijavanje prije mjerenja.
             for (int i = 0; i < BrojZagrijavanja; i++)
             {
                 await metoda();
@@ -134,10 +139,12 @@ namespace OCULIS.Tests.Services
             GC.WaitForPendingFinalizers();
             GC.Collect();
 
+            var stopwatch = new Stopwatch();
+
             long memorijaPrije =
                 GC.GetTotalAllocatedBytes(true);
 
-            var stopwatch = Stopwatch.StartNew();
+            stopwatch.Start();
 
             for (int i = 0; i < BrojIteracija; i++)
             {
@@ -152,35 +159,23 @@ namespace OCULIS.Tests.Services
             long alociranaMemorija =
                 memorijaPoslije - memorijaPrije;
 
-            Console.WriteLine(naziv);
-
-            Console.WriteLine(
-                $"Broj iteracija: {BrojIteracija}");
-
-            Console.WriteLine(
-                $"Ukupno vrijeme: {stopwatch.Elapsed.TotalMilliseconds:F3} ms");
-
-            Console.WriteLine(
-                $"Prosjecno vrijeme: {stopwatch.Elapsed.TotalMilliseconds / BrojIteracija:F6} ms");
-
-            Console.WriteLine(
-                $"Ukupno alocirana memorija: {alociranaMemorija} B");
-
-            Console.WriteLine(
-                $"Prosjecno alocirana memorija: {(double)alociranaMemorija / BrojIteracija:F2} B");
-
-            Console.WriteLine();
+            return (
+                stopwatch.Elapsed.TotalMilliseconds,
+                alociranaMemorija);
         }
 
-        private static async Task UporediMetodeAsync(bool saStrategijama)
+        private static async Task UporediMetodeAsync(
+            bool saStrategijama)
         {
             using var dbBaseline = TestContextFactory.Create();
             using var dbTuning1 = TestContextFactory.Create();
             using var dbTuning2 = TestContextFactory.Create();
+            using var dbTuning3 = TestContextFactory.Create();
 
             await PripremiPodatkeAsync(dbBaseline);
             await PripremiPodatkeAsync(dbTuning1);
             await PripremiPodatkeAsync(dbTuning2);
+            await PripremiPodatkeAsync(dbTuning3);
 
             var baselineServis = new PopustKalkulatorService(
                 dbBaseline, KreirajStrategije(saStrategijama));
@@ -191,6 +186,10 @@ namespace OCULIS.Tests.Services
             var tuning2Servis = new PopustKalkulatorService(
                 dbTuning2, KreirajStrategije(saStrategijama));
 
+            var tuning3Servis = new PopustKalkulatorService(
+                dbTuning3, KreirajStrategije(saStrategijama));
+
+            // Provjera rezultata prije mjerenja performansi.
             var baseline = await baselineServis
                 .IzracunajPopustAsync("kupac", 1);
 
@@ -200,7 +199,11 @@ namespace OCULIS.Tests.Services
             var tuning2 = await tuning2Servis
                 .IzracunajPopustAsync2("kupac", 1);
 
-            Assert.AreEqual(10000.0, baseline.OsnovnaCijena);
+            var tuning3 = await tuning3Servis
+                .IzracunajPopustAsync3("kupac", 1);
+
+            Assert.AreEqual(
+                10000.0, baseline.OsnovnaCijena);
 
             Assert.AreEqual(
                 saStrategijama ? 25.0 : 0.0,
@@ -212,40 +215,175 @@ namespace OCULIS.Tests.Services
 
             ProvjeriJednakost(baseline, tuning1);
             ProvjeriJednakost(baseline, tuning2);
+            ProvjeriJednakost(baseline, tuning3);
 
+            string[] nazivi =
+            {
+                "BASELINE",
+                "TUNING 1 - LAZY EVALUATION",
+                "TUNING 2 - LOOP OPTIMIZATION",
+                "TUNING 3 - REDUCING MEMORY ALLOCATIONS"
+            };
+
+            Func<Task<PopustRezultatViewModel>>[] metode =
+            {
+                () => baselineServis
+                    .IzracunajPopustAsync("kupac", 1),
+
+                () => tuning1Servis
+                    .IzracunajPopustAsync1("kupac", 1),
+
+                () => tuning2Servis
+                    .IzracunajPopustAsync2("kupac", 1),
+
+                () => tuning3Servis
+                    .IzracunajPopustAsync3("kupac", 1)
+            };
+
+            var vremena = new List<double>[metode.Length];
+            var memorije = new List<long>[metode.Length];
+
+            for (int i = 0; i < metode.Length; i++)
+            {
+                vremena[i] = new List<double>();
+                memorije[i] = new List<long>();
+            }
+
+            Console.WriteLine("ZAVRSNO POREDJENJE PERFORMANSI");
             Console.WriteLine("Broj stavki: 100");
 
             Console.WriteLine(
                 $"Broj strategija: {(saStrategijama ? 5 : 0)}");
 
             Console.WriteLine(
+                $"Broj iteracija po mjerenju: {BrojIteracija}");
+
+            Console.WriteLine(
+                $"Broj iteracija zagrijavanja: {BrojZagrijavanja}");
+
+            Console.WriteLine(
+                $"Broj ponavljanja: {BrojPonavljanja}");
+
+            Console.WriteLine(
                 "Funkcionalna jednakost svih metoda: potvrdena");
 
             Console.WriteLine();
 
-            await IzmjeriAsync(
-                "BASELINE METODA",
-                () => baselineServis.IzracunajPopustAsync("kupac", 1));
+            // Rotiranje redoslijeda metoda u svakom krugu.
+            for (int krug = 0; krug < BrojPonavljanja; krug++)
+            {
+                Console.WriteLine($"KRUG {krug + 1}");
 
-            await IzmjeriAsync(
-                "CODE TUNING 1 - LAZY EVALUATION",
-                () => tuning1Servis.IzracunajPopustAsync1("kupac", 1));
+                for (int pozicija = 0;
+                    pozicija < metode.Length;
+                    pozicija++)
+                {
+                    int indeks =
+                        (krug + pozicija) % metode.Length;
 
-            await IzmjeriAsync(
-                "CODE TUNING 2 - LAZY EVALUATION + LOOP OPTIMIZATION",
-                () => tuning2Servis.IzracunajPopustAsync2("kupac", 1));
+                    var mjerenje =
+                        await IzmjeriAsync(metode[indeks]);
+
+                    vremena[indeks].Add(mjerenje.Vrijeme);
+                    memorije[indeks].Add(mjerenje.Memorija);
+
+                    Console.WriteLine(
+                        $"{nazivi[indeks]}: " +
+                        $"{mjerenje.Vrijeme:F3} ms, " +
+                        $"{mjerenje.Memorija} B");
+                }
+
+                Console.WriteLine();
+            }
+
+            double baselineVrijeme = vremena[0].Average();
+            double baselineMemorija = memorije[0].Average();
+
+            Console.WriteLine(
+                "========================================");
+
+            Console.WriteLine("KONACNI PROSJECNI REZULTATI");
+
+            Console.WriteLine(
+                "========================================");
+
+            for (int i = 0; i < metode.Length; i++)
+            {
+                double prosjecnoVrijeme =
+                    vremena[i].Average();
+
+                double prosjecnaMemorija =
+                    memorije[i].Average();
+
+                double ustedaVremena =
+                    (baselineVrijeme - prosjecnoVrijeme)
+                    / baselineVrijeme * 100;
+
+                double ustedaMemorije =
+                    (baselineMemorija - prosjecnaMemorija)
+                    / baselineMemorija * 100;
+
+                Console.WriteLine(nazivi[i]);
+
+                Console.WriteLine(
+                    $"Prosjecno ukupno vrijeme: " +
+                    $"{prosjecnoVrijeme:F3} ms");
+
+                Console.WriteLine(
+                    $"Vrijeme po pozivu: " +
+                    $"{prosjecnoVrijeme / BrojIteracija:F6} ms");
+
+                Console.WriteLine(
+                    $"Prosjecno ukupno alocirano: " +
+                    $"{prosjecnaMemorija:F2} B");
+
+                Console.WriteLine(
+                    $"Alocirano po pozivu: " +
+                    $"{prosjecnaMemorija / BrojIteracija:F2} B");
+
+                Console.WriteLine(
+                    $"Usteda vremena u odnosu na baseline: " +
+                    $"{ustedaVremena:F2}%");
+
+                Console.WriteLine(
+                    $"Usteda memorije u odnosu na baseline: " +
+                    $"{ustedaMemorije:F4}%");
+
+                Console.WriteLine();
+            }
+
+            // Dodatno poredjenje trece i druge optimizacije.
+            double vrijemeTuning2 = vremena[2].Average();
+            double vrijemeTuning3 = vremena[3].Average();
+
+            double memorijaTuning2 = memorije[2].Average();
+            double memorijaTuning3 = memorije[3].Average();
+
+            Console.WriteLine("TUNING 3 U ODNOSU NA TUNING 2");
+
+            Console.WriteLine(
+                $"Usteda vremena: " +
+                $"{(vrijemeTuning2 - vrijemeTuning3) / vrijemeTuning2 * 100:F2}%");
+
+            Console.WriteLine(
+                $"Usteda memorije: " +
+                $"{(memorijaTuning2 - memorijaTuning3) / memorijaTuning2 * 100:F4}%");
+
+            Console.WriteLine(
+                $"Manje alociranih bajtova po pozivu: " +
+                $"{(memorijaTuning2 - memorijaTuning3) / BrojIteracija:F2} B");
         }
 
         [TestMethod]
         [TestCategory("Clan3Performance")]
-        public async Task PoredjenjeTuning2_SaStrategijama()
+        public async Task PoredjenjeTuning3_SaStrategijama()
         {
             await UporediMetodeAsync(true);
         }
 
         [TestMethod]
         [TestCategory("Clan3Performance")]
-        public async Task PoredjenjeTuning2_BezStrategija()
+        public async Task PoredjenjeTuning3_BezStrategija()
         {
             await UporediMetodeAsync(false);
         }
