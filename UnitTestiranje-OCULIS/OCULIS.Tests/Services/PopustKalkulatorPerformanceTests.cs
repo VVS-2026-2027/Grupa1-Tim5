@@ -172,28 +172,33 @@ namespace OCULIS.Tests.Services
             Console.WriteLine();
         }
 
-        private static async Task UporediMetodeAsync(
-            bool saStrategijama)
+        private static async Task UporediMetodeAsync(bool saStrategijama)
         {
             using var dbBaseline = TestContextFactory.Create();
-            using var dbOptimizovana = TestContextFactory.Create();
+            using var dbTuning1 = TestContextFactory.Create();
+            using var dbTuning2 = TestContextFactory.Create();
 
             await PripremiPodatkeAsync(dbBaseline);
-            await PripremiPodatkeAsync(dbOptimizovana);
+            await PripremiPodatkeAsync(dbTuning1);
+            await PripremiPodatkeAsync(dbTuning2);
 
             var baselineServis = new PopustKalkulatorService(
-                dbBaseline,
-                KreirajStrategije(saStrategijama));
+                dbBaseline, KreirajStrategije(saStrategijama));
 
-            var optimizovaniServis = new PopustKalkulatorService(
-                dbOptimizovana,
-                KreirajStrategije(saStrategijama));
+            var tuning1Servis = new PopustKalkulatorService(
+                dbTuning1, KreirajStrategije(saStrategijama));
+
+            var tuning2Servis = new PopustKalkulatorService(
+                dbTuning2, KreirajStrategije(saStrategijama));
 
             var baseline = await baselineServis
                 .IzracunajPopustAsync("kupac", 1);
 
-            var optimizovana = await optimizovaniServis
+            var tuning1 = await tuning1Servis
                 .IzracunajPopustAsync1("kupac", 1);
+
+            var tuning2 = await tuning2Servis
+                .IzracunajPopustAsync2("kupac", 1);
 
             Assert.AreEqual(10000.0, baseline.OsnovnaCijena);
 
@@ -205,38 +210,42 @@ namespace OCULIS.Tests.Services
                 saStrategijama ? 7500.0 : 10000.0,
                 baseline.UkupnaCijena);
 
-            ProvjeriJednakost(baseline, optimizovana);
+            ProvjeriJednakost(baseline, tuning1);
+            ProvjeriJednakost(baseline, tuning2);
 
             Console.WriteLine("Broj stavki: 100");
+
             Console.WriteLine(
                 $"Broj strategija: {(saStrategijama ? 5 : 0)}");
 
             Console.WriteLine(
-                "Funkcionalna jednakost: potvrdena");
+                "Funkcionalna jednakost svih metoda: potvrdena");
 
             Console.WriteLine();
 
             await IzmjeriAsync(
                 "BASELINE METODA",
-                () => baselineServis
-                    .IzracunajPopustAsync("kupac", 1));
+                () => baselineServis.IzracunajPopustAsync("kupac", 1));
 
             await IzmjeriAsync(
                 "CODE TUNING 1 - LAZY EVALUATION",
-                () => optimizovaniServis
-                    .IzracunajPopustAsync1("kupac", 1));
+                () => tuning1Servis.IzracunajPopustAsync1("kupac", 1));
+
+            await IzmjeriAsync(
+                "CODE TUNING 2 - LAZY EVALUATION + LOOP OPTIMIZATION",
+                () => tuning2Servis.IzracunajPopustAsync2("kupac", 1));
         }
 
         [TestMethod]
         [TestCategory("Clan3Performance")]
-        public async Task PoredjenjeTuning1_SaStrategijama()
+        public async Task PoredjenjeTuning2_SaStrategijama()
         {
             await UporediMetodeAsync(true);
         }
 
         [TestMethod]
         [TestCategory("Clan3Performance")]
-        public async Task PoredjenjeTuning1_BezStrategija()
+        public async Task PoredjenjeTuning2_BezStrategija()
         {
             await UporediMetodeAsync(false);
         }
