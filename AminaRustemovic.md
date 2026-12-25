@@ -11,7 +11,7 @@
 
 Početna implementacija metode imala je ciklomatsku kompleksnost 5, što je manje od tražene vrijednosti 7. LINQ operacije za izdvajanje aktivnih akcija, formiranje skupa identifikatora proizvoda i izdvajanje relevantnih popusta zamijenjene su eksplicitnim `foreach` petljama i `if` grananjima, dok je završno određivanje maksimuma ostalo nepromijenjeno. Kompleksnost je povećana na 10, a nakon izmjene uspješno je izvršeno svih 29 odabranih postojećih regresijskih testova.
 
-[Početne metrike prije proširenja](dodatak_izvjestaju/AminaRustemovic/01_OriginalneMetrike.png) · [Regresijski testovi nakon proširenja](dodatak_izvjestaju/AminaRustemovic/03_BaselineRegresijskiTestovi.png)
+[Početne metrike prije proširenja](dodatak_izvjestaju/amina_rustemovic/01_OriginalneMetrike.png) · [Regresijski testovi nakon proširenja](dodatak_izvjestaju/amina_rustemovic/03_BaselineRegresijskiTestovi.png)
 
 ## 1. McCabe metrika i kontrolni graf
 
@@ -39,11 +39,11 @@ Ručni proračun:
 
 * **Rukom nacrtan kontrolni graf (CFG):**
 
-  ![Kontrolni graf metode](dodatak_izvjestaju/AminaRustemovic/04_KontrolniGraf_AkcijaPopustStrategija.png)
+  ![Kontrolni graf metode](dodatak_izvjestaju/amina_rustemovic/04_KontrolniGraf_AkcijaPopustStrategija.png)
 
 * **Screenshot IDE Code Metrics alata:**
 
-  ![Code Metrics – baseline](dodatak_izvjestaju/AminaRustemovic/02_BaselineMetrike.png)
+  ![Code Metrics – baseline](dodatak_izvjestaju/amina_rustemovic/02_BaselineMetrike.png)
 
 **Oznake čvorova kontrolnog grafa:**
 
@@ -139,9 +139,9 @@ MC/DC parovi za uslove aktivnosti su TC-03/TC-04, TC-03/TC-05 i TC-03/TC-06. Usl
 
 **Screenshot Test Runner-a i Code Coverage alata:**
 
-![26 uspješnih white-box testnih slučajeva](dodatak_izvjestaju/AminaRustemovic/05_WhiteBoxTestovi.png)
+![26 uspješnih white-box testnih slučajeva](dodatak_izvjestaju/amina_rustemovic/05_WhiteBoxTestovi.png)
 
-![Pokrivenost metode – Coverlet](dodatak_izvjestaju/AminaRustemovic/06_CodeCoverage.png)
+![Pokrivenost metode – Coverlet](dodatak_izvjestaju/amina_rustemovic/06_CodeCoverage.png)
 
 Coverlet (`XPlat Code Coverage`) za baseline metodu pokazuje `line-rate = 1` i `branch-rate = 1`, odnosno 100% pokrivenosti linija i 100% pokrivenosti grana. Vrijednosti se odnose na analiziranu metodu, ne na cijeli projekat niti na sve moguće putanje.
 
@@ -162,11 +162,11 @@ Testna klasa za mjerenje dodana je u commitu `7e7ce17a6b74ffed9c5514386b51a03264
 | **2. Spajanje petlji (loop jamming)** (`IzracunajPopustPostotak2`) | `1a4c46571200f5cdb50510a80a2253c0f90ca44a` | Filtriranje aktivnih akcija i obrada njihove relevantnosti spojeni su u jednu petlju, bez zasebne liste aktivnih akcija. | M: 174,596 ms; G: 20,906 ms | M: 21.496 B; G: 16.728 B | 9 | 55 |
 | **3. Smanjenje memorijskih alokacija** (`IzracunajPopustPostotak3`) | `04aa6bf18e8c9904cb4e52ffe1ba622125167afe` | Lista relevantnih popusta i naknadni poziv `Max()` zamijenjeni su ažuriranjem najvećeg popusta tokom prolaska kroz akcije. | M: 175,213 ms; G: 9,509 ms | M: 13.016 B; G: 32 B | 13 | 53 |
 
-**Prilozi mjerenja:** [Baseline](dodatak_izvjestaju/AminaRustemovic/07_TuningBaseline.png), [Tuning 1](dodatak_izvjestaju/AminaRustemovic/08_Tuning1Performanse.png), [Tuning 2](dodatak_izvjestaju/AminaRustemovic/11_Tuning2Performanse.png), [Tuning 3](dodatak_izvjestaju/AminaRustemovic/14_Tuning3Performanse.png).
+**Prilozi mjerenja:** [Baseline](dodatak_izvjestaju/amina_rustemovic/07_TuningBaseline.png), [Tuning 1](dodatak_izvjestaju/amina_rustemovic/08_Tuning1Performanse.png), [Tuning 2](dodatak_izvjestaju/amina_rustemovic/11_Tuning2Performanse.png), [Tuning 3](dodatak_izvjestaju/amina_rustemovic/14_Tuning3Performanse.png).
 
-**Code Metrics:** [Tuning 1](dodatak_izvjestaju/AminaRustemovic/10_Tuning1Metrike.png), [Tuning 2](dodatak_izvjestaju/AminaRustemovic/13_Tuning2Metrike.png), [Tuning 3](dodatak_izvjestaju/AminaRustemovic/16_Tuning3Metrike.png).
+**Code Metrics:** [Tuning 1](dodatak_izvjestaju/amina_rustemovic/10_Tuning1Metrike.png), [Tuning 2](dodatak_izvjestaju/amina_rustemovic/13_Tuning2Metrike.png), [Tuning 3](dodatak_izvjestaju/amina_rustemovic/16_Tuning3Metrike.png).
 
-**Završno zajedničko mjerenje:** [1](dodatak_izvjestaju/AminaRustemovic/17_ZavrsnoMjerenje1.png), [2](dodatak_izvjestaju/AminaRustemovic/18_ZavrsnoMjerenje2.png).
+**Završno zajedničko mjerenje:** [1](dodatak_izvjestaju/amina_rustemovic/17_ZavrsnoMjerenje1.png), [2](dodatak_izvjestaju/amina_rustemovic/18_ZavrsnoMjerenje2.png).
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
 
@@ -200,15 +200,15 @@ Refaktorisana implementacija nalazi se u metodi `IzracunajPopustPostotak4`; pret
 
 **Screenshot finalnog stanja Code Metrics alata:**
 
-![Code Metrics – refaktoring i prethodne verzije](dodatak_izvjestaju/AminaRustemovic/23_RefaktoringMetrike.png)
+![Code Metrics – refaktoring i prethodne verzije](dodatak_izvjestaju/amina_rustemovic/23_RefaktoringMetrike.png)
 
 Metrike u tabeli odnose se na glavnu metodu; izdvojene pomoćne metode imaju kompleksnosti 3, 2 i 4.
 
-[Mjerenje refaktorisane verzije](dodatak_izvjestaju/AminaRustemovic/21_RefaktoringPerformanse.png) pokazuje 83,585 ms i 13.016 B za mješovite akcije, odnosno 68,646 ms i 32 B za globalne akcije. Alokacije su ostale jednake trećoj tuning verziji, a vremena su izmjerena u zasebnom pokretanju i nisu direktan dokaz ubrzanja ili usporenja.
+[Mjerenje refaktorisane verzije](dodatak_izvjestaju/amina_rustemovic/21_RefaktoringPerformanse.png) pokazuje 83,585 ms i 13.016 B za mješovite akcije, odnosno 68,646 ms i 32 B za globalne akcije. Alokacije su ostale jednake trećoj tuning verziji, a vremena su izmjerena u zasebnom pokretanju i nisu direktan dokaz ubrzanja ili usporenja.
 
 Završna regresijska provjera svih pet verzija metode: commit `7b491edf5175e20c25c9351185c0c9b39ceba5d8`. Svih 26 testnih slučajeva uspješno je prošlo, pri čemu pomoćna metoda `ProvjeriVerzije` poredi rezultate svake izmijenjene verzije s baseline rezultatom.
 
-![Završni regresijski testovi – 26 od 26](dodatak_izvjestaju/AminaRustemovic/24_ZavrsniRegresijskiTestovi.png)
+![Završni regresijski testovi – 26 od 26](dodatak_izvjestaju/amina_rustemovic/24_ZavrsniRegresijskiTestovi.png)
 
 ### 4.3. Zaključak o refaktoringu
 
