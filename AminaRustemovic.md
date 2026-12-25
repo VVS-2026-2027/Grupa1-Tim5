@@ -155,7 +155,7 @@ Testna klasa za mjerenje dodana je u commitu `7e7ce17a6b74ffed9c5514386b51a03264
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
-| Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
+| Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja za 2.000 poziva (ms) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
 | **0. Baseline (prije tuninga)** | `63a75c6ad54d231b0b8aa7867bb6b6f5d35144fe` | Početno stanje metode | M: 233,603 ms; G: 47,190 ms | M: 38.096 B; G: 46.312 B | 10 | 55 |
 | **1. Lazy evaluacija** (`IzracunajPopustPostotak1`) | `2586b94e7f2ff18e117e1823d54230d0f512d180` | Skup ID-eva proizvoda kreira se tek kada se prvi put pojavi aktivna akcija vezana za konkretan proizvod. | M: 182,249 ms; G: 29,596 ms | M: 38.096 B; G: 33.328 B | 11 | 52 |
@@ -166,7 +166,7 @@ Testna klasa za mjerenje dodana je u commitu `7e7ce17a6b74ffed9c5514386b51a03264
 
 **Code Metrics:** [Tuning 1](dodatak_izvjestaju/AminaRustemovic/10_Tuning1Metrike.png), [Tuning 2](dodatak_izvjestaju/AminaRustemovic/13_Tuning2Metrike.png), [Tuning 3](dodatak_izvjestaju/AminaRustemovic/16_Tuning3Metrike.png).
 
-**Završno zajedničko mjerenje:** [1](dodatak_izvjestaju/AminaRustemovic/17_ZavrsnoMjerenje1.png), [2](dodatak_izvjestaju/AminaRustemovic/18_ZavrsnoMjerenje2.png), [3](dodatak_izvjestaju/AminaRustemovic/19_ZavrsnoMjerenje3.png), [4](dodatak_izvjestaju/AminaRustemovic/20_ZavrsnoMjerenje4.png).
+**Završno zajedničko mjerenje:** [1](dodatak_izvjestaju/AminaRustemovic/17_ZavrsnoMjerenje1.png), [2](dodatak_izvjestaju/AminaRustemovic/18_ZavrsnoMjerenje2.png).
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
 
