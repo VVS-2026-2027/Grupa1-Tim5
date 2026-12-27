@@ -15,14 +15,25 @@ public class LojalnostWhiteBoxOriginalTests : LojalnostWhiteBoxTests
 }
 
 [TestClass]
-public class LojalnostWhiteBox1Tests
-    : LojalnostWhiteBoxTests
+public class LojalnostWhiteBox1Tests : LojalnostWhiteBoxTests
 {
     protected override double Pozovi(
         LojalnostPopustStrategija strategija,
         Korisnik korisnik)
     {
         return strategija.IzracunajPopustPostotak1(
+            korisnik, [], []);
+    }
+}
+
+[TestClass]
+public class LojalnostWhiteBox2Tests : LojalnostWhiteBoxTests
+{
+    protected override double Pozovi(
+        LojalnostPopustStrategija strategija,
+        Korisnik korisnik)
+    {
+        return strategija.IzracunajPopustPostotak2(
             korisnik, [], []);
     }
 }
