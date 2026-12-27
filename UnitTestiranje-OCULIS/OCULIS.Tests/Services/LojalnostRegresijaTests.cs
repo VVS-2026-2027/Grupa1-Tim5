@@ -49,3 +49,14 @@ public class LojalnostWhiteBox3Tests : LojalnostWhiteBoxTests
             korisnik, [], []);
     }
 }
+
+[TestClass]
+public class LojalnostWhiteBoxRefaktorTests : LojalnostWhiteBoxTests
+{
+    protected override double Pozovi(
+        LojalnostPopustStrategija strategija,
+        Korisnik korisnik)
+    {
+        return strategija.IzracunajPopustPostotakRefaktor(korisnik, [], []);
+    }
+}

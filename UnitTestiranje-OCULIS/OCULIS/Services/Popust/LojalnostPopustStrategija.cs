@@ -156,5 +156,39 @@ namespace OCULIS.Services.Popust
 
             return najvisi * 5d;
         }
+
+        // Refaktoring
+        private const double PostotakPoNivou = 5d;
+        private const int NajvisiNivo = 3;
+
+        public double IzracunajPopustPostotakRefaktor(
+            Korisnik korisnik,
+            IEnumerable<StavkaKorpe> stavke,
+            IEnumerable<Akcija> akcije)
+        {
+            int nivoNarudzbi = NivoPoNarudzbama(korisnik.BrojNarudzbi);
+
+            if (nivoNarudzbi == NajvisiNivo)
+                return NajvisiNivo * PostotakPoNivou;
+
+            int nivoBodova = NivoPoBodovima(korisnik.LojalnostBodovi);
+
+            return Math.Max(nivoNarudzbi, nivoBodova) * PostotakPoNivou;
+        }
+
+        private static int NivoPoNarudzbama(int brojNarudzbi)
+        {
+            if (brojNarudzbi >= 10) return NajvisiNivo;
+            if (brojNarudzbi >= 5) return 2;
+            if (brojNarudzbi >= 2) return 1;
+            return 0;
+        }
+
+        private static int NivoPoBodovima(int bodovi)
+        {
+            if (bodovi >= 500) return NajvisiNivo;
+            if (bodovi >= 200) return 2;
+            return 0;
+        }
     }
 }
