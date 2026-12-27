@@ -25,6 +25,7 @@ internal static class Program
     ("IzracunajPopustPostotak", strategija.IzracunajPopustPostotak),
     ("IzracunajPopustPostotak1", strategija.IzracunajPopustPostotak1),
     ("IzracunajPopustPostotak2", strategija.IzracunajPopustPostotak2),
+    ("IzracunajPopustPostotak3", strategija.IzracunajPopustPostotak3),
 ];
 
         if (args.Contains("--provjera"))

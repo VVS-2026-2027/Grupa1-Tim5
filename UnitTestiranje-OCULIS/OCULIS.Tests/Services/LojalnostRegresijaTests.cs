@@ -37,3 +37,15 @@ public class LojalnostWhiteBox2Tests : LojalnostWhiteBoxTests
             korisnik, [], []);
     }
 }
+
+[TestClass]
+public class LojalnostWhiteBox3Tests : LojalnostWhiteBoxTests
+{
+    protected override double Pozovi(
+        LojalnostPopustStrategija strategija,
+        Korisnik korisnik)
+    {
+        return strategija.IzracunajPopustPostotak3(
+            korisnik, [], []);
+    }
+}

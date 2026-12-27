@@ -114,5 +114,47 @@ namespace OCULIS.Services.Popust
 
             return najvisi * 5d;
         }
+
+        // Code tuning 3 - Lazy evaluacija
+        public double IzracunajPopustPostotak3(
+            Korisnik korisnik,
+            IEnumerable<StavkaKorpe> stavke,
+            IEnumerable<Akcija> akcije)
+        {
+            int brojNarudzbi = korisnik.BrojNarudzbi;
+            int bodovi = korisnik.LojalnostBodovi;
+
+            if (brojNarudzbi < 2 && bodovi < 200)
+                return 0d;
+
+            var nivoi = new List<int>();
+
+            if (brojNarudzbi >= 2)
+                nivoi.Add(1);
+
+            if (brojNarudzbi >= 5)
+                nivoi.Add(2);
+
+            if (brojNarudzbi >= 10)
+                nivoi.Add(3);
+
+            if (bodovi >= 200)
+                nivoi.Add(2);
+
+            if (bodovi >= 500)
+                nivoi.Add(3);
+
+            int najvisi = 0;
+
+            foreach (int nivo in nivoi)
+            {
+                najvisi = Math.Max(najvisi, nivo);
+
+                if (najvisi == 3)
+                    break;
+            }
+
+            return najvisi * 5d;
+        }
     }
 }
