@@ -106,4 +106,40 @@ public class LojalnostWhiteBoxTests
     {
         Provjeri(10, 500, 15d);
     }
+
+    [TestMethod]
+    public void MjerenjePerformansi()
+    {
+        var s = new LojalnostPopustStrategija();
+        var k = new Korisnik
+        {
+            BrojNarudzbi = 10,
+            LojalnostBodovi = 500
+        };
+
+        void Mjeri(string naziv, Func<double> metoda)
+        {
+            for (int i = 0; i < 10000; i++)
+                metoda();
+
+            var sw = new System.Diagnostics.Stopwatch();
+            long memorija = GC.GetAllocatedBytesForCurrentThread();
+
+            sw.Start();
+
+            for (int i = 0; i < 1000000; i++)
+                metoda();
+
+            sw.Stop();
+
+            memorija = GC.GetAllocatedBytesForCurrentThread() - memorija;
+
+            Console.WriteLine($"{naziv}: {sw.Elapsed.TotalMilliseconds} ms, {memorija} B");
+        }
+
+        Mjeri("Baseline", () => s.IzracunajPopustPostotak(k, [], []));
+        Mjeri("Tuning 1", () => s.IzracunajPopustPostotak1(k, [], []));
+        Mjeri("Tuning 2", () => s.IzracunajPopustPostotak2(k, [], []));
+        Mjeri("Tuning 3", () => s.IzracunajPopustPostotak3(k, [], []));
+    }
 }
